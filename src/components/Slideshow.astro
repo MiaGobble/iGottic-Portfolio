@@ -1,0 +1,96 @@
+---
+import { Image } from "astro:assets";
+
+const { images, title } = Astro.props;
+---
+
+<div class="slideshow">
+	{
+		images.map((image, index) => (
+			<Image src={image} alt={`${title} screenshot ${index + 1}`} class:list={{ current: index === 0 }} />
+		))
+	}
+	<button type="button" data-step="-1" aria-label="Previous image">‹</button>
+	<button type="button" data-step="1" aria-label="Next image">›</button>
+</div>
+
+<script>
+	const slideTime = 6000;
+	// Wait longer after a click, so the picked image isn't swapped right away.
+	const pickedSlideTime = 12000;
+
+	for (const slideshow of document.querySelectorAll(".slideshow")) {
+		const images = [...slideshow.querySelectorAll("img")];
+		let current = 0;
+		let timer;
+
+		const advance = (step, nextDelay) => {
+			images[current].classList.remove("current");
+			current = (current + step + images.length) % images.length;
+			images[current].classList.add("current");
+			schedule(nextDelay);
+		};
+
+		const schedule = (delay) => {
+			clearTimeout(timer);
+			timer = setTimeout(() => advance(1, slideTime), delay);
+		};
+
+		for (const button of slideshow.querySelectorAll("button")) {
+			button.addEventListener("click", () => advance(Number(button.dataset.step), pickedSlideTime));
+		}
+
+		schedule(slideTime);
+	}
+</script>
+
+<style>
+	.slideshow {
+		position: relative;
+		height: 16.25rem;
+	}
+
+	img {
+		position: absolute;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		opacity: 0;
+		visibility: hidden;
+		transition:
+			opacity 1s ease-in-out,
+			visibility 1s;
+	}
+
+	.current {
+		opacity: 1;
+		visibility: visible;
+	}
+
+	button {
+		position: absolute;
+		inset-block: 0;
+		left: 0;
+		width: 25%;
+		padding-inline: 0.75rem;
+		border: 0;
+		background: none;
+		color: white;
+		font: 300 3rem/1 var(--sans);
+		text-align: left;
+		mix-blend-mode: difference;
+		opacity: 0.5;
+		cursor: pointer;
+		transition: opacity 0.25s;
+	}
+
+	button:last-child {
+		right: 0;
+		left: auto;
+		text-align: right;
+	}
+
+	button:hover {
+		opacity: 1;
+	}
+</style>

@@ -1,0 +1,23 @@
+---
+// Background videos start muted and loop. The rest wait for a click.
+const { id, title, background } = Astro.props;
+const player = background
+	? `https://www.youtube.com/embed/${id}?rel=0&autoplay=1&mute=1&loop=1&playlist=${id}`
+	: `https://www.youtube-nocookie.com/embed/${id}?rel=0`;
+---
+
+<iframe
+	class="video"
+	src={player}
+	{title}
+	loading={background ? "eager" : "lazy"}
+	allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+	referrerpolicy="strict-origin-when-cross-origin"></iframe>
+
+<style>
+	.video {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background: black;
+	}
+</style>

@@ -1,0 +1,156 @@
+---
+import { Image, getImage } from "astro:assets";
+
+const { artworks } = Astro.props;
+const thumbnailHeight = 456;
+
+const items = await Promise.all(
+	artworks.map(async ({ name, image }) => ({ name, image, full: (await getImage({ src: image })).src })),
+);
+---
+
+<ul class="gallery" data-reveal="rise">
+	{
+		items.map(({ name, image, full }) => (
+			<li>
+				<a href={full}>
+					<Image
+						src={image}
+						alt={name}
+						height={thumbnailHeight}
+						width={Math.round((image.width / image.height) * thumbnailHeight)}
+					/>
+				</a>
+			</li>
+		))
+	}
+</ul>
+
+<dialog class="lightbox" aria-label="Artwork">
+	<button type="button" data-step="-1" aria-label="Previous artwork">‹</button>
+	<img alt="" />
+	<button type="button" data-step="1" aria-label="Next artwork">›</button>
+	<form method="dialog"><button aria-label="Close">×</button></form>
+</dialog>
+
+<script>
+	const links = [...document.querySelectorAll(".gallery a")];
+	const lightbox = document.querySelector(".lightbox");
+	const image = lightbox.querySelector("img");
+	let current = 0;
+
+	const show = (index) => {
+		current = (index + links.length) % links.length;
+		image.src = links[current].href;
+		image.alt = links[current].querySelector("img").alt;
+	};
+
+	links.forEach((link, index) => {
+		link.addEventListener("click", (event) => {
+			// Leave ctrl and cmd clicks alone, so they still open a new tab.
+			if (event.ctrlKey || event.metaKey) return;
+
+			event.preventDefault();
+			show(index);
+			lightbox.showModal();
+		});
+	});
+
+	for (const button of lightbox.querySelectorAll("[data-step]")) {
+		button.addEventListener("click", () => show(current + Number(button.dataset.step)));
+	}
+
+	lightbox.addEventListener("click", (event) => {
+		if (event.target === lightbox) lightbox.close();
+	});
+
+	lightbox.addEventListener("keydown", (event) => {
+		if (event.key === "ArrowLeft") show(current - 1);
+		if (event.key === "ArrowRight") show(current + 1);
+	});
+
+	// Otherwise the last artwork flashes up when the next one opens.
+	lightbox.addEventListener("close", () => image.removeAttribute("src"));
+</script>
+
+<style>
+	.gallery {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 100%;
+	}
+
+	a {
+		display: block;
+		overflow: hidden;
+	}
+
+	.gallery img {
+		width: auto;
+		max-height: 9.5rem;
+		transition: transform 0.25s;
+	}
+
+	a:hover img {
+		transform: scale(1.1125);
+	}
+
+	.lightbox {
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		padding-block: 2rem;
+		border: 0;
+		background: rgb(10 10 10 / 0.85);
+	}
+
+	.lightbox[open] {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+	}
+
+	.lightbox::backdrop {
+		background: none;
+	}
+
+	.lightbox img {
+		max-height: calc(100vh - 4rem);
+		margin: auto;
+	}
+
+	button {
+		width: 6rem;
+		height: 6rem;
+		border: 0;
+		background: none;
+		color: white;
+		font: 300 3rem/1 var(--sans);
+		opacity: 0.5;
+		cursor: pointer;
+		transition: opacity 0.25s;
+	}
+
+	button:hover {
+		opacity: 1;
+	}
+
+	form {
+		position: absolute;
+		top: 0;
+		right: 0;
+	}
+
+	@media (max-width: 736px) {
+		.gallery img {
+			max-height: 7.125rem;
+		}
+
+		button {
+			width: 3rem;
+		}
+	}
+</style>

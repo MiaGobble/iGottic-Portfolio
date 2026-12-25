@@ -1,0 +1,223 @@
+---
+import { Image } from "astro:assets";
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Cards from "../components/Cards.astro";
+import Entry from "../components/Entry.astro";
+import Footer from "../components/Footer.astro";
+import Gallery from "../components/Gallery.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Words from "../components/Words.astro";
+import { clients, gallery, tools } from "../images.js";
+import { achievements, skillsets } from "../site.js";
+
+const inOrder = (a, b) => a.data.order - b.data.order;
+const games = (await getCollection("games")).sort(inOrder);
+const projects = (await getCollection("projects")).sort(inOrder);
+---
+
+<Base>
+	<Header />
+	<main>
+		<Hero />
+
+		<section>
+			<Words class="prose" text="Trusted By" />
+			<ul class="clients" data-reveal="flip">
+				{
+					clients.map(({ name, image }, index) => (
+						<li data-reveal="pop-up" style={`--delay: ${index * 0.125}s`}>
+							<Image src={image} alt={name} width={560} />
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section>
+			<Words class="prose" text="Primary Skillsets" />
+			<Cards cards={skillsets} />
+		</section>
+
+		<section>
+			<Words class="prose" text="What I Do" />
+			<p class="prose" data-reveal="wipe-up-right">
+				I've worked on countless games, owning or founding some projects in my portfolio. My work speaks for itself. Want a
+				resume? <a href="https://resume.igottic.com">Go here.</a>
+			</p>
+			{
+				games.map((game) => (
+					<Entry
+						entry={game}
+						details={[
+							["Creator", game.data.creator],
+							["Peak CCU", game.data.peakCcu],
+							["Timeline", game.data.timeline],
+							["My Contributions", game.data.contributions],
+						]}
+						action="Play Now"
+						missingAction="Not Yet Released"
+					/>
+				))
+			}
+		</section>
+
+		<section>
+			<Words class="prose" text="Projects" />
+			<p class="prose" data-reveal="wipe-up-right">
+				I've also made many libraries, tools, and projects, most of which are open-sourced. Find more of my open-source work
+				on my GitHub page!
+			</p>
+			{
+				projects.map((project) => (
+					<Entry
+						entry={project}
+						details={[
+							["Project Type", project.data.type],
+							["Year Created", project.data.year],
+						]}
+						action="See More"
+					/>
+				))
+			}
+		</section>
+
+		<section id="achievements">
+			<Words class="prose" text="Achievements" />
+			<Cards cards={achievements} />
+		</section>
+
+		<section id="graphics">
+			<Words class="prose" text="UI & Graphics" />
+			<Gallery artworks={gallery} />
+		</section>
+
+		<section id="music">
+			<Words class="prose" text="Music" />
+			<div class="prose" data-reveal="wipe-up-right">
+				<p>
+					The playlist below is a showcase of some of my music. Newer tracks are going to be towards the top of the playlist.
+					To see all of my published music, use the playlist embed to visit my SoundCloud profile.
+				</p>
+				<p>
+					I also have my music published on Spotify, YouTube Music, Apple Music, and other major services. I am a verified
+					artist on those platforms.
+				</p>
+			</div>
+			<div class="prose playlist">
+				<iframe
+					src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1442540008&color=%231c1f1f&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true"
+					title="Music Portfolio on SoundCloud"
+					allow="autoplay"
+					loading="lazy"></iframe>
+				<a href="https://soundcloud.com/igottic">iGottic</a> ·
+				<a href="https://soundcloud.com/igottic/sets/portfolio">Music Portfolio</a>
+			</div>
+		</section>
+
+		<section id="softwares">
+			<Words class="prose" text="Tools & More" />
+			<ul class="tools">
+				{
+					tools.map(({ name, image, width }) => (
+						<li>
+							<div data-reveal="pop-up">
+								<Image src={image} alt="" {width} densities={[1, 2]} />
+							</div>
+							<p data-reveal="wipe-up-right">{name}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section id="pricing">
+			<Words class="prose" text="Reach out!" />
+			<div class="prose" data-reveal="wipe-up-right">
+				<p>
+					Contact me directly for pricing information. My rates can vary based on scope of work, skillsets needed, etc.
+				</p>
+				<p>
+					The best place to contact me is Discord (<code>@igottic</code>). If you cannot reach out to me on there, DM me on
+					Twitter, as I don't see messages from other places quickly.
+				</p>
+			</div>
+			<p class="prose terms">
+				For any work that is not bound by contract, I require that I am paid prior to asset delivery. Any work that is
+				time-based requires some form of legally-binding contract. "Other" work is any service that is non-technical and
+				non-creative. I refuse to work in any discriminatory, unorganized, immoral, or illegal businesses. While my payment is
+				negotiable, I stand firm on being paid fairly. I will not take low-ball offers since my work is backed by over a decade
+				of experience. Please make sure to be clear and communicative with any work that I potentially take on.
+			</p>
+		</section>
+	</main>
+	<Footer />
+</Base>
+
+<style>
+	.clients,
+	.tools {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		width: 100%;
+	}
+
+	.clients {
+		align-items: center;
+		gap: 2rem;
+		max-width: 72rem;
+		padding: 1.375rem 1rem;
+	}
+
+	.clients img {
+		width: 100%;
+	}
+
+	.tools {
+		gap: var(--space) 1.75rem;
+		max-width: 79rem;
+		padding-inline: 0.875rem;
+		font-size: 0.875rem;
+		text-align: center;
+	}
+
+	.tools img {
+		margin-inline: auto;
+	}
+
+	.tools p {
+		margin-top: var(--space);
+	}
+
+	.playlist {
+		color: #ccc;
+		font: 10px/1.3 var(--sans);
+		text-align: left;
+	}
+
+	.playlist a {
+		text-decoration: none;
+	}
+
+	.playlist iframe {
+		width: 100%;
+		height: 600px;
+	}
+
+	.terms {
+		color: var(--clay);
+		font: 300 0.5rem/1.5 var(--sans);
+	}
+
+	@media (max-width: 736px) {
+		.clients,
+		.tools {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.clients {
+			gap: 2.75rem;
+		}
+	}
+</style>

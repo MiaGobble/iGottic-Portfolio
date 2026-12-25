@@ -1,0 +1,15 @@
+---
+// A heading whose words are revealed one after another.
+const { as: Tag = "h2", text, ...attributes } = Astro.props;
+---
+
+<Tag data-reveal="words" {...attributes}>
+	{text.split(" ").map((word, index) => <><span style={`--word: ${index}`}>{word}</span>{" "}</>)}
+</Tag>
+
+<style>
+	span {
+		display: inline-block;
+		line-height: 1.2;
+	}
+</style>

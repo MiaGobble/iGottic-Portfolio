@@ -1,0 +1,156 @@
+@import "./reveal.css";
+
+:root {
+	--ink: #13181b;
+	--bark: #261a15;
+	--rust: #4d3227;
+	--ash: #4d4b49;
+	--stone: #9a938d;
+	--clay: #a68e8b;
+	--bone: #c9c1b9;
+
+	--script: "Rock Salt", cursive;
+	--serif: "Prata", serif;
+	--ui: "Maven Pro", sans-serif;
+	--sans: "Inter", sans-serif;
+
+	--space: 0.75rem;
+	--margin: 3rem;
+
+	/* Every size on the page is in rem, so this scales the whole layout. */
+	font-size: 18pt;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html {
+	overflow-x: hidden;
+	scroll-behavior: smooth;
+}
+
+body {
+	display: grid;
+	gap: var(--space);
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 320px;
+	padding-bottom: 3rem;
+	/* Entrance animations start slightly outside the page, which would widen it on phones. */
+	overflow-x: clip;
+	overflow-wrap: break-word;
+	background: var(--ink);
+	color: var(--bone);
+	font: 400 0.75rem/1.5 var(--serif);
+}
+
+/* A fixed layer instead of background-attachment, which iOS doesn't support. */
+body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: var(--background) center / cover;
+}
+
+main,
+section {
+	display: grid;
+	gap: var(--space);
+	grid-template-columns: minmax(0, 1fr);
+}
+
+section {
+	justify-items: center;
+}
+
+img,
+iframe {
+	display: block;
+	max-width: 100%;
+	border: 0;
+}
+
+img {
+	height: auto;
+}
+
+ul {
+	list-style: none;
+}
+
+a {
+	color: inherit;
+}
+
+a:hover {
+	text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+	font: 400 1.125rem/1.5 var(--script);
+}
+
+h1,
+h2 {
+	font-size: 3rem;
+}
+
+code {
+	margin: 0 0.25em;
+	padding: 0.25em 0.5em;
+	border-radius: 0.25em;
+	background: rgb(144 144 144 / 0.25);
+	font: 0.9em "Lucida Console", "Courier New", monospace;
+}
+
+:focus-visible {
+	outline: 2px solid var(--bone);
+	outline-offset: 2px;
+}
+
+/* A centered column of text, used for section headings and intros. */
+.prose {
+	width: min(100%, 40rem);
+	padding-inline: var(--margin);
+	text-align: center;
+}
+
+.prose p + p {
+	margin-top: 1rem;
+}
+
+@media (max-width: 1680px) {
+	:root {
+		font-size: 13pt;
+	}
+}
+
+@media (max-width: 980px) {
+	:root {
+		font-size: 11pt;
+	}
+}
+
+@media (max-width: 736px) {
+	:root {
+		--margin: 2rem;
+	}
+}
+
+@media (max-width: 360px) {
+	:root {
+		--margin: 1.5rem;
+	}
+
+	h1,
+	h2 {
+		font-size: 2rem;
+	}
+}

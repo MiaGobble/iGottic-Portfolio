@@ -1,0 +1,60 @@
+---
+import Video from "./Video.astro";
+import Words from "./Words.astro";
+---
+
+<section class="hero" data-reveal="slide-right">
+	<Video id="kS0TuYbWA4Q" title="Portfolio showcase" background />
+	<div>
+		<Words as="h1" text="I'm Mia Gobble" />
+		<div class="bio" data-reveal="wipe-right">
+			<p>
+				Since I was 10 years old I have had an undying passion for game development across multiple disciplines. I've always
+				had my eyes set on the full picture of projects; I conceptualize, produce, release, and maintain games with the
+				vision of making truly great games that people care about.
+			</p>
+			<p>
+				I am an outstanding fit for leadership on your project. I can handle production/management, game design, data
+				analysis, and more. Or, if you're more interested in my development skills, I can be the developer to help fully
+				realize your project.
+			</p>
+		</div>
+	</div>
+</section>
+
+<style>
+	.hero {
+		grid-template-columns: calc(35% + 0.5625rem) minmax(0, 1fr);
+		gap: 1.625rem;
+		align-items: center;
+		width: 100%;
+		max-width: 68rem;
+		margin-inline: auto;
+	}
+
+	.hero > :global(.video) {
+		height: 100%;
+	}
+
+	.hero > div {
+		padding: 2.75rem 1.875rem 2.75rem 0;
+	}
+
+	.bio {
+		margin-top: 1.125rem;
+	}
+
+	p + p {
+		margin-top: 0.5rem;
+	}
+
+	@media (max-width: 736px) {
+		.hero {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.hero > div {
+			padding: 0 1.875rem 2.75rem;
+		}
+	}
+</style>

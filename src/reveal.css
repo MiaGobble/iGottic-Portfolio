@@ -1,0 +1,117 @@
+/* Entrance animations. Without scripting, or with reduced motion on, everything is simply visible. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	[data-reveal] {
+		--duration: 1s;
+	}
+
+	[data-reveal]:not(.revealed) {
+		opacity: 0;
+	}
+
+	/* Backwards only, so no leftover transform or mask clips the element afterwards. */
+	.revealed:not([data-reveal="words"]),
+	.revealed[data-reveal="words"] > span {
+		animation: var(--reveal) var(--duration) var(--delay, 0s) ease backwards;
+	}
+
+	[data-reveal="flip"] {
+		--reveal: flip;
+		--duration: 0.375s;
+	}
+
+	[data-reveal="zoom-out"] {
+		--reveal: zoom-out;
+		--duration: 0.375s;
+	}
+
+	[data-reveal="slide-right"] {
+		--reveal: slide-right;
+		--duration: 0.375s;
+	}
+
+	[data-reveal="rise"] {
+		--reveal: rise;
+	}
+
+	[data-reveal="pop-up"] {
+		--reveal: rise;
+		--rise: 3rem;
+		--duration: 0.25s;
+	}
+
+	[data-reveal="wipe-right"] {
+		--reveal: wipe-right;
+	}
+
+	[data-reveal="wipe-up-right"] {
+		--reveal: wipe-up-right;
+	}
+
+	[data-reveal="wipe-up-left"] {
+		--reveal: wipe-up-left;
+	}
+
+	[data-reveal="words"] {
+		--reveal: wipe-up-left;
+		--duration: 0.75s;
+	}
+
+	[data-reveal="words"] > span {
+		--delay: calc(var(--word) * 0.125s);
+	}
+}
+
+@keyframes flip {
+	from {
+		opacity: 0;
+		transform: perspective(1000px) rotateX(17deg);
+	}
+}
+
+@keyframes zoom-out {
+	from {
+		opacity: 0;
+		transform: scale(1.06);
+	}
+}
+
+@keyframes slide-right {
+	from {
+		opacity: 0;
+		transform: translateX(-1.7rem);
+	}
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(var(--rise, 1.7rem));
+	}
+}
+
+@keyframes wipe-right {
+	from {
+		mask: linear-gradient(black, black) 0 0 / 0% 100% no-repeat;
+	}
+	to {
+		mask: linear-gradient(black, black) 0 0 / 110% 110% no-repeat;
+	}
+}
+
+@keyframes wipe-up-right {
+	from {
+		mask: linear-gradient(45deg, black 50%, transparent 50%) 0 100% / 0% 0% no-repeat;
+	}
+	to {
+		mask: linear-gradient(45deg, black 50%, transparent 50%) 0 100% / 220% 220% no-repeat;
+	}
+}
+
+@keyframes wipe-up-left {
+	from {
+		mask: linear-gradient(135deg, transparent 50%, black 50%) 100% 100% / 0% 0% no-repeat;
+	}
+	to {
+		mask: linear-gradient(135deg, transparent 50%, black 50%) 100% 100% / 220% 220% no-repeat;
+	}
+}
