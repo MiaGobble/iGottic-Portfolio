@@ -3,14 +3,18 @@ import { Image } from "astro:assets";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Cards from "../components/Cards.astro";
+import ComingSoon from "../components/ComingSoon.astro";
 import Entry from "../components/Entry.astro";
 import Footer from "../components/Footer.astro";
 import Gallery from "../components/Gallery.astro";
 import Header from "../components/Header.astro";
 import Hero from "../components/Hero.astro";
+import Links from "../components/Links.astro";
+import Music from "../components/Music.astro";
 import Words from "../components/Words.astro";
-import { clients, gallery, tools } from "../images.js";
-import { achievements, skillsets } from "../site.js";
+import { gallery, tools } from "../images.js";
+import pfp from "../assets/pfp.png";
+import { achievements } from "../site.js";
 
 const inOrder = (a, b) => a.data.order - b.data.order;
 const games = (await getCollection("games")).sort(inOrder);
@@ -20,25 +24,22 @@ const projects = (await getCollection("projects")).sort(inOrder);
 <Base>
 	<Header />
 	<main>
-		<Hero />
+		{/* Turns a fade into brush streaks: the stronger the fade, the more of the noise fills in. */}
+		<svg class="brush" aria-hidden="true">
+			<filter id="brush" x="0" y="0" width="100%" height="100%">
+				<feTurbulence type="fractalNoise" baseFrequency="0.004 0.16" numOctaves="3" seed="3" result="streaks" />
+				<feComposite in="SourceGraphic" in2="streaks" operator="arithmetic" k2="0.5" k3="0.5" />
+				<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 24 -12" />
+			</filter>
+		</svg>
+		<div class="opening brushed">
+			<Hero />
 
-		<section>
-			<Words class="prose" text="Trusted By" />
-			<ul class="clients" data-reveal="flip">
-				{
-					clients.map(({ name, image }, index) => (
-						<li data-reveal="pop-up" style={`--delay: ${index * 0.125}s`}>
-							<Image src={image} alt={name} width={560} />
-						</li>
-					))
-				}
-			</ul>
-		</section>
-
-		<section>
-			<Words class="prose" text="Primary Skillsets" />
-			<Cards cards={skillsets} />
-		</section>
+			<section>
+				<Words class="prose looking" text="Looking for something?" />
+				<Links />
+			</section>
+		</div>
 
 		<section>
 			<Words class="prose" text="What I Do" />
@@ -46,21 +47,24 @@ const projects = (await getCollection("projects")).sort(inOrder);
 				I've worked on countless games, owning or founding some projects in my portfolio. My work speaks for itself. Want a
 				resume? <a href="https://resume.igottic.com">Go here.</a>
 			</p>
-			{
-				games.map((game) => (
-					<Entry
-						entry={game}
-						details={[
-							["Creator", game.data.creator],
-							["Peak CCU", game.data.peakCcu],
-							["Timeline", game.data.timeline],
-							["My Contributions", game.data.contributions],
-						]}
-						action="Play Now"
-						missingAction="Not Yet Released"
-					/>
-				))
-			}
+			<div class="entries">
+				{
+					games.map((game) => (
+						<Entry
+							entry={game}
+							details={[
+								["Creator", game.data.creator],
+								["Peak CCU", game.data.peakCcu],
+								["Timeline", game.data.timeline],
+								["My Contributions", game.data.contributions],
+							]}
+							action="Play Now"
+							missingAction="Not Yet Released"
+						/>
+					))
+				}
+				<ComingSoon count={games.length} />
+			</div>
 		</section>
 
 		<section>
@@ -69,21 +73,24 @@ const projects = (await getCollection("projects")).sort(inOrder);
 				I've also made many libraries, tools, and projects, most of which are open-sourced. Find more of my open-source work
 				on my GitHub page!
 			</p>
-			{
-				projects.map((project) => (
-					<Entry
-						entry={project}
-						details={[
-							["Project Type", project.data.type],
-							["Year Created", project.data.year],
-						]}
-						action="See More"
-					/>
-				))
-			}
+			<div class="entries">
+				{
+					projects.map((project) => (
+						<Entry
+							entry={project}
+							details={[
+								["Project Type", project.data.type],
+								["Year Created", project.data.year],
+							]}
+							action="See More"
+						/>
+					))
+				}
+				<ComingSoon count={projects.length} />
+			</div>
 		</section>
 
-		<section id="achievements">
+		<section id="achievements" class="brushed">
 			<Words class="prose" text="Achievements" />
 			<Cards cards={achievements} />
 		</section>
@@ -95,37 +102,17 @@ const projects = (await getCollection("projects")).sort(inOrder);
 
 		<section id="music">
 			<Words class="prose" text="Music" />
-			<div class="prose" data-reveal="wipe-up-right">
-				<p>
-					The playlist below is a showcase of some of my music. Newer tracks are going to be towards the top of the playlist.
-					To see all of my published music, use the playlist embed to visit my SoundCloud profile.
-				</p>
-				<p>
-					I also have my music published on Spotify, YouTube Music, Apple Music, and other major services. I am a verified
-					artist on those platforms.
-				</p>
-			</div>
-			<div class="prose playlist">
-				<iframe
-					src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1442540008&color=%231c1f1f&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true&visual=true"
-					title="Music Portfolio on SoundCloud"
-					allow="autoplay"
-					loading="lazy"></iframe>
-				<a href="https://soundcloud.com/igottic">iGottic</a> ·
-				<a href="https://soundcloud.com/igottic/sets/portfolio">Music Portfolio</a>
-			</div>
+			<Music />
 		</section>
 
 		<section id="softwares">
 			<Words class="prose" text="Tools & More" />
 			<ul class="tools">
 				{
-					tools.map(({ name, image, width }) => (
+					tools.map(({ name, image }) => (
 						<li>
-							<div data-reveal="pop-up">
-								<Image src={image} alt="" {width} densities={[1, 2]} />
-							</div>
-							<p data-reveal="wipe-up-right">{name}</p>
+							<Image src={image} alt="" width={120} densities={[1, 2]} loading="eager" />
+							<p>{name}</p>
 						</li>
 					))
 				}
@@ -133,76 +120,189 @@ const projects = (await getCollection("projects")).sort(inOrder);
 		</section>
 
 		<section id="pricing">
-			<Words class="prose" text="Reach out!" />
-			<div class="prose" data-reveal="wipe-up-right">
-				<p>
+			<div class="contact">
+				<Words text="Reach out!" />
+				<p data-reveal="wipe-up-right">
+					Since I was 10 years old I have had an undying passion for game development across multiple disciplines. I've always
+					had my eyes set on the full picture of projects; I conceptualize, produce, release, and maintain games with the
+					vision of making truly great games that people care about.
+				</p>
+				<p data-reveal="wipe-up-right">
+					I am an outstanding fit for leadership on your project. I can handle production/management, game design, data
+					analysis, and more. Or, if you're more interested in my development skills, I can be the developer to help fully
+					realize your project.
+				</p>
+				<p data-reveal="wipe-up-right">
 					Contact me directly for pricing information. My rates can vary based on scope of work, skillsets needed, etc.
 				</p>
-				<p>
+				<p data-reveal="wipe-up-right">
 					The best place to contact me is Discord (<code>@igottic</code>). If you cannot reach out to me on there, DM me on
 					Twitter, as I don't see messages from other places quickly.
 				</p>
+				<div class="actions">
+					<a class="message" href="https://discord.com/users/266330174948114434" target="_blank" rel="noopener">
+						Message Me on Discord
+					</a>
+					<a class="resume" href="https://resume.igottic.com" target="_blank" rel="noopener">View My Resume</a>
+				</div>
+				<p class="terms">
+					For any work that is not bound by contract, I require that I am paid prior to asset delivery. Any work that is
+					time-based requires some form of legally-binding contract. "Other" work is any service that is non-technical and
+					non-creative. I refuse to work in any discriminatory, unorganized, immoral, or illegal businesses. While my payment
+					is negotiable, I stand firm on being paid fairly. I will not take low-ball offers since my work is backed by over a
+					decade of experience. Please make sure to be clear and communicative with any work that I potentially take on.
+				</p>
 			</div>
-			<p class="prose terms">
-				For any work that is not bound by contract, I require that I am paid prior to asset delivery. Any work that is
-				time-based requires some form of legally-binding contract. "Other" work is any service that is non-technical and
-				non-creative. I refuse to work in any discriminatory, unorganized, immoral, or illegal businesses. While my payment is
-				negotiable, I stand firm on being paid fairly. I will not take low-ball offers since my work is backed by over a decade
-				of experience. Please make sure to be clear and communicative with any work that I potentially take on.
-			</p>
+			<Image class="pfp" src={pfp} alt="Mia's profile picture" width={680} densities={[1, 1.5]} />
 		</section>
 	</main>
 	<Footer />
 </Base>
 
 <style>
-	.clients,
-	.tools {
+	/* Continues the header's black, so it only needs the brush stroke below. */
+	.opening {
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: var(--space);
+		margin-top: calc(-1 * var(--space));
+	}
+
+	.opening::before {
+		display: none;
+	}
+
+	.looking {
+		font-size: 1.75rem;
+	}
+
+	.entries {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem 2rem;
 		width: 100%;
-	}
-
-	.clients {
-		align-items: center;
-		gap: 2rem;
-		max-width: 72rem;
-		padding: 1.375rem 1rem;
-	}
-
-	.clients img {
-		width: 100%;
-	}
-
-	.tools {
-		gap: var(--space) 1.75rem;
 		max-width: 79rem;
 		padding-inline: 0.875rem;
-		font-size: 0.875rem;
+	}
+
+	.brush {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	.tools {
+		display: grid;
+		--extra-tools: block;
+
+		position: relative;
+		grid-template-columns: repeat(10, minmax(0, 1fr));
+		width: 100%;
+		gap: 1.25rem 0.5rem;
+		padding-inline: 0.875rem;
+		font-size: 0.75rem;
 		text-align: center;
 	}
 
 	.tools img {
+		width: 5rem;
+		height: 3.25rem;
+		object-fit: contain;
 		margin-inline: auto;
 	}
 
+	/* Room for two lines, so a longer name swapping in doesn't move the page. */
 	.tools p {
-		margin-top: var(--space);
+		min-height: 2lh;
+		margin-top: 0.5rem;
 	}
 
-	.playlist {
-		color: #ccc;
-		font: 10px/1.3 var(--sans);
-		text-align: left;
+	/* One row, with the rest swapped in by scripts/tools.js. Without it, all of them show. */
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.tools {
+			--extra-tools: none;
+		}
+
+		.tools li {
+			animation: wipe-in 0.4s ease-in-out;
+		}
+
+		.tools .leaving {
+			position: absolute;
+			inset: 0;
+			animation: wipe-out 0.4s ease-in-out forwards;
+		}
 	}
 
-	.playlist a {
+	.tools li:nth-child(n + 11):not(.leaving) {
+		display: var(--extra-tools);
+	}
+
+	@keyframes wipe-in {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0);
+		}
+	}
+
+	@keyframes wipe-out {
+		from {
+			clip-path: inset(0);
+		}
+		to {
+			clip-path: inset(0 0 0 100%);
+		}
+	}
+
+	/* The picture is cut off at its right and bottom, so it sits against the screen's edge and the footer. */
+	#pricing {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
+		gap: 2rem;
+		padding-left: max(0.875rem, (100% - 79rem) / 2 + 0.875rem);
+	}
+
+	.contact {
+		display: grid;
+		gap: 1rem;
+		align-self: center;
+		justify-items: start;
+		justify-self: start;
+		max-width: 38rem;
+		/* Keeps the text clear of the brush stroke above the footer. */
+		padding-bottom: 2.5rem;
+	}
+
+	.pfp {
+		align-self: end;
+		justify-self: end;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+	}
+
+	.actions a {
+		padding-inline: 1.5rem;
+		border: 1px solid var(--bone);
+		border-radius: 0.125rem;
+		font: 600 0.875rem/2.5rem var(--sans);
 		text-decoration: none;
+		transition:
+			background-color 0.25s,
+			color 0.25s;
 	}
 
-	.playlist iframe {
-		width: 100%;
-		height: 600px;
+	.message,
+	.resume:hover {
+		background: var(--bone);
+		color: var(--ink);
+	}
+
+	.message:hover {
+		background: var(--stone);
 	}
 
 	.terms {
@@ -210,14 +310,45 @@ const projects = (await getCollection("projects")).sort(inOrder);
 		font: 300 0.5rem/1.5 var(--sans);
 	}
 
-	@media (max-width: 736px) {
-		.clients,
+	@media (max-width: 980px) {
+		.entries {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
 		.tools {
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+		}
+
+		.tools li:nth-child(n + 9):not(.leaving) {
+			display: var(--extra-tools);
+		}
+	}
+
+	@media (max-width: 736px) {
+		.entries {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.clients {
-			gap: 2.75rem;
+		.tools {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			font-size: 0.6875rem;
+		}
+
+		.tools li:nth-child(n + 5):not(.leaving) {
+			display: var(--extra-tools);
+		}
+
+		#pricing {
+			grid-template-columns: minmax(0, 1fr);
+			padding-left: 0;
+		}
+
+		.contact {
+			padding: 0 var(--margin);
+		}
+
+		.pfp {
+			width: 80%;
 		}
 	}
 </style>

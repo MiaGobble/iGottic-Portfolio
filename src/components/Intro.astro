@@ -1,0 +1,206 @@
+---
+// A black screen where the logo is drawn by hand in rough ink. It then shrinks into the header. See scripts/intro.js.
+import { getImage } from "astro:assets";
+import brown from "../assets/logo-brown.png";
+import front from "../assets/logo-front.png";
+import ink from "../assets/logo-ink.png";
+
+const width = 670;
+const height = 521;
+const area = { x: -60, y: -60, width: width + 120, height: height + 120 };
+
+// Bottom to top. Each is drawn at its own pace, in seconds. The shadows sit lower right of the letters and are squatter.
+const shadow = "matrix(1.0365 0 0 0.884 10.6 27.7)";
+const layers = [
+	{ name: "brown", image: brown, start: 0, duration: 0.45, transform: shadow, extraSize: 12 },
+	{ name: "ink", image: ink, start: 0.15, duration: 0.75, transform: shadow, extraSize: 34 },
+	{ name: "front", image: front, start: 0.05, duration: 0.65, extraSize: 0 },
+];
+
+// Specks of ink: x, y, radius, and when they land in seconds.
+const splatters = [
+	[-14, 118, 4, 0.18],
+	[-24, 106, 2, 0.18],
+	[176, 62, 4.5, 0.3],
+	[188, 50, 2, 0.3],
+	[118, 494, 3, 0.33],
+	[250, 176, 2.5, 0.39],
+	[292, 492, 4, 0.48],
+	[304, 503, 2, 0.48],
+	[272, 96, 3, 0.45],
+	[578, 118, 3.5, 0.63],
+	[676, 186, 4.5, 0.72],
+	[690, 172, 2, 0.72],
+	[606, 486, 3, 0.75],
+];
+
+// The strokes follow the middle of each letter in writing order, in the logo's own coordinates.
+const strokes = [
+	{ size: 46, points: "25 262 28 360 30 462" },
+	{ size: 60, points: "22 150 27 184" },
+	{ size: 66, points: "153 165 142 125 122 100 97 130 80 190 74 260 76 330 90 395 113 435 135 412 148 385" },
+	{ size: 64, points: "102 290 125 283 155 268 182 265" },
+	{ size: 42, points: "157 270 152 330 152 400 160 450 170 502" },
+	{ size: 38, points: "242 218 224 240 212 300 208 380 211 430 228 460 247 430 256 370 259 300 254 240 242 218" },
+	{ size: 50, points: "338 12 331 100 328 250 326 400 328 445 348 428 372 385 390 325" },
+	{ size: 68, points: "290 278 330 276 372 268" },
+	{ size: 50, points: "447 12 440 100 437 250 435 400 437 445 457 428 481 385 499 325" },
+	{ size: 68, points: "399 278 439 276 481 268" },
+	{ size: 46, points: "516 262 519 360 521 462" },
+	{ size: 60, points: "513 150 518 184" },
+	{ size: 50, points: "603 280 602 240 588 218 570 260 563 330 563 400 577 443 597 425 613 385 623 345" },
+];
+
+const lengthOf = (points) => {
+	const numbers = points.split(" ").map(Number);
+	let length = 0;
+
+	for (let index = 2; index < numbers.length; index += 2) {
+		length += Math.hypot(numbers[index] - numbers[index - 2], numbers[index + 1] - numbers[index - 1]);
+	}
+
+	return length;
+};
+
+const totalLength = strokes.reduce((total, { points }) => total + lengthOf(points), 0);
+
+const drawnLayers = await Promise.all(
+	layers.map(async ({ image, start, duration, extraSize, ...layer }) => {
+		let delay = start;
+
+		const timedStrokes = strokes.map(({ size, points }) => {
+			const time = (lengthOf(points) / totalLength) * duration;
+			const style = `--delay: ${delay.toFixed(3)}s; --duration: ${time.toFixed(3)}s; stroke-width: ${size + extraSize}`;
+			delay += time;
+
+			return { points, style };
+		});
+
+		return { ...layer, strokes: timedStrokes, url: (await getImage({ src: image })).src };
+	}),
+);
+---
+
+<div class="intro" aria-hidden="true">
+	<div class="logo">
+		<svg class="rough" viewBox={`0 0 ${width} ${height}`}>
+			<filter id="ink" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB" {...area}>
+				{/* Ragged edges. Changing the seed redraws them, like frames of hand-drawn animation. */}
+				<feTurbulence type="fractalNoise" baseFrequency="0.1" numOctaves="2" seed="1" result="edges">
+					<animate attributeName="seed" values="1;2;3" dur="0.3s" calcMode="discrete" repeatCount="indefinite" />
+				</feTurbulence>
+				<feDisplacementMap in="SourceGraphic" in2="edges" scale="9" xChannelSelector="R" yChannelSelector="G" result="ragged" />
+				{/* Fine grain that only wears through in patches, like a marker running dry. */}
+				<feTurbulence type="fractalNoise" baseFrequency="0.32" numOctaves="3" seed="8" result="grain" />
+				<feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="patches" />
+				<feComposite in="grain" in2="patches" operator="arithmetic" k2="0.5" k3="0.5" />
+				<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 14 -5.1" result="dry" />
+				<feComposite in="ragged" in2="dry" operator="in" />
+			</filter>
+			{
+				drawnLayers.map(({ name, strokes, transform }) => (
+					<mask id={`pen-${name}`} maskUnits="userSpaceOnUse" {...area}>
+						<g transform={transform}>
+							{strokes.map(({ points, style }) => <polyline points={points} pathLength="1" style={style} />)}
+						</g>
+					</mask>
+				))
+			}
+			<g filter="url(#ink)">
+				{
+					drawnLayers.map(({ name, url }) => (
+						<image href={url} width={width} height={height} mask={`url(#pen-${name})`}></image>
+					))
+				}
+				{splatters.map(([cx, cy, r, delay]) => <circle cx={cx} cy={cy} r={r} style={`--delay: ${delay}s`} />)}
+			</g>
+		</svg>
+		{/* Drawn like the header's logo, so the two match when this one lands on it. */}
+		<svg class="settled" viewBox={`0 0 ${width} ${height}`}>
+			<g filter="url(#doodle)">
+				{drawnLayers.map(({ url }) => <image href={url} width={width} height={height}></image>)}
+			</g>
+		</svg>
+	</div>
+</div>
+
+<style>
+	.intro {
+		position: fixed;
+		inset: 0;
+		z-index: 2;
+		display: none;
+		place-content: center;
+		background: black;
+	}
+
+	.logo {
+		position: relative;
+		width: min(82vw, 90svh);
+		transform-origin: 0 0;
+		will-change: transform;
+	}
+
+	svg {
+		display: block;
+		width: 100%;
+		overflow: visible;
+	}
+
+	.settled {
+		position: absolute;
+		inset: 0;
+		opacity: 0;
+	}
+
+	circle {
+		fill: var(--stone);
+	}
+
+	polyline {
+		fill: none;
+		stroke: white;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-dasharray: 1 2;
+	}
+
+	.intro:not(.playing) .logo {
+		visibility: hidden;
+	}
+
+	.playing polyline {
+		animation: write var(--duration) var(--delay) ease-in-out backwards;
+	}
+
+	.playing circle {
+		animation: splat 0.01s var(--delay) backwards;
+	}
+
+	@keyframes write {
+		from {
+			stroke-dashoffset: 1.01;
+		}
+	}
+
+	@keyframes splat {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		.intro {
+			display: grid;
+		}
+
+		:global(html:has(.intro):not(:has(:target))) {
+			overflow: hidden;
+		}
+	}
+
+	/* Links to a section skip the intro. */
+	:global(html:has(:target)) .intro {
+		display: none;
+	}
+</style>

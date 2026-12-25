@@ -30,31 +30,78 @@
 }
 
 html {
+	/* Shows when scrolling past the ends of the page. */
+	background: black;
 	overflow-x: hidden;
 	scroll-behavior: smooth;
+	/* Keeps section links clear of the header. */
+	scroll-padding-top: 5rem;
+	scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+	overflow: hidden;
 }
 
 body {
-	display: grid;
+	position: relative;
+	/* Not a grid, since the header couldn't stick past its own row. */
+	display: flex;
+	flex-direction: column;
 	gap: var(--space);
-	grid-template-columns: minmax(0, 1fr);
 	min-width: 320px;
-	padding-bottom: 3rem;
 	/* Entrance animations start slightly outside the page, which would widen it on phones. */
 	overflow-x: clip;
 	overflow-wrap: break-word;
-	background: var(--ink);
 	color: var(--bone);
 	font: 400 0.75rem/1.5 var(--serif);
 }
 
-/* A fixed layer instead of background-attachment, which iOS doesn't support. */
+/* Two hidden messages for scrolling up past the top. Chrome and Safari slide the one above the header into view. */
+/* Firefox doesn't draw anything up there. It slides the page down instead, which uncovers the one behind it. */
+header::before,
 body::before {
-	content: "";
+	content: "hi there :3" / "";
+	display: grid;
+	justify-items: center;
+	height: 100lvh;
+	padding-block: 1rem;
+	background: black;
+	color: var(--stone);
+	font: 400 1rem/1.5 var(--script);
+}
+
+header::before {
+	position: absolute;
+	inset: auto 0 100%;
+	align-items: end;
+}
+
+body::before {
 	position: fixed;
+	inset: 0 0 auto;
+	z-index: -2;
+}
+
+/* Cuts the texture off where the page ends, so it doesn't show past the top or bottom. */
+.backdrop {
+	position: absolute;
 	inset: 0;
 	z-index: -1;
-	background: var(--background) center / cover;
+	clip-path: inset(0);
+}
+
+/* Moved by scripts/texture.js. Taller than the screen by more than one tile, so it can shift by up to a tile. */
+.texture {
+	position: fixed;
+	inset: 0 0 auto;
+	height: calc(100lvh + max(115vw, 87rem));
+	/* The texture is followed by its mirror image, so it repeats without seams. The layer over it halves its strength. */
+	--fade: color-mix(in srgb, var(--ink) 50%, transparent);
+	background:
+		linear-gradient(var(--fade), var(--fade)),
+		var(--background) top / max(100%, 75rem) repeat-y var(--ink);
+	will-change: transform;
 }
 
 main,
@@ -116,6 +163,35 @@ code {
 }
 
 /* A centered column of text, used for section headings and intros. */
+/* A wide black brush stroke, with its rough edges above and below. The filter is in index.astro. */
+.brushed {
+	position: relative;
+	margin-block: 5rem;
+	background: black;
+}
+
+.brushed::before,
+.brushed::after,
+footer::before {
+	content: "";
+	position: absolute;
+	inset: auto 0 calc(100% - 1px);
+	height: 4rem;
+	background: linear-gradient(transparent, black 90%);
+	filter: url("#brush");
+	pointer-events: none;
+}
+
+.brushed::after {
+	inset: calc(100% - 1px) 0 auto;
+	transform: rotate(180deg);
+}
+
+/* A flatter stroke, so it stays subtle under the picture. */
+footer::before {
+	height: 1.5rem;
+}
+
 .prose {
 	width: min(100%, 40rem);
 	padding-inline: var(--margin);

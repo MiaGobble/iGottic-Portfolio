@@ -1,13 +1,6 @@
 export const title = "iGottic";
 export const description = "Generalist developer, producer, and more";
 
-export const navigation = [
-	{ label: "Achievements", href: "#achievements" },
-	{ label: "Resume", href: "https://resume.igottic.com" },
-	{ label: "Open-Source", href: "https://github.com/MiaGobble" },
-	{ label: "Blog", href: "https://blog.igottic.com" },
-];
-
 // Each icon is a file in src/assets/icons.
 export const socials = [
 	{ label: "Twitter", icon: "twitter", href: "https://x.com/iGottic" },
@@ -19,24 +12,20 @@ export const socials = [
 	{ label: "GitHub", icon: "github", href: "https://github.com/MiaGobble" },
 ];
 
-export const skillsets = [
+// The buttons under the intro. The blog has no icon file, since it uses the logo.
+export const links = [
+	{ label: "GitHub", icon: "github", href: "https://github.com/MiaGobble", text: "Try my open-source goodies!" },
+	{ label: "Discord", icon: "discord", href: "https://discord.gg/MzNYG2x33Y", text: "Come chat in my community server!" },
 	{
-		title: "Production",
-		text: "I can ship and maintain any game of any scope and size. My philsophy with production is to be lean and iterative without sacrificing creative expression from the team members.",
+		label: "Spotify",
+		icon: "spotify",
+		href: "https://open.spotify.com/artist/0LvYCISm6sr3gEh2C5grcR",
+		text: "Stream my music on Spotify!",
 	},
-	{
-		title: "Luau Programming",
-		text: "I am especially great with gameplay and frontend for programming, but can also do systems, frameworks, plugins, and much more.",
-	},
-	{
-		title: "Music Composition",
-		text: "I use FL Studio to create electronic music. I specialize in music soundtracks for intense scenes, such as bossfights, battles, tournaments, and more.",
-	},
-	{
-		title: "UI/UX Design",
-		text: "I can create basic, vector-styled UI in Figma and import using my own self-made tools. Alongside the design of the UI and UX, I can program it, giving it life with expressive animation and functionality.",
-	},
+	{ label: "Blog", href: "https://blog.igottic.com/", text: "Read about my opinions and research!" },
 ];
+
+export const skillsets = ["Production", "Luau Programming", "Music Composition", "UI/UX Design"];
 
 export const achievements = [
 	{

@@ -33,12 +33,6 @@
 		--reveal: rise;
 	}
 
-	[data-reveal="pop-up"] {
-		--reveal: rise;
-		--rise: 3rem;
-		--duration: 0.25s;
-	}
-
 	[data-reveal="wipe-right"] {
 		--reveal: wipe-right;
 	}

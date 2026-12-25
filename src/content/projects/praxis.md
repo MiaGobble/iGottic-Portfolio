@@ -4,7 +4,7 @@ order: 6
 type: "Library"
 year: 2025
 images:
-  - ../../assets/projects/praxis.jpg
+  - ../../assets/projects/praxis.png
 link: "https://praxis.igottic.com/"
 ---
 

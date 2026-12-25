@@ -7,11 +7,7 @@ import roblox from "./assets/clients/roblox.png";
 const toolFiles = import.meta.glob("./assets/tools/*.png", { eager: true, import: "default" });
 const galleryFiles = import.meta.glob("./assets/gallery/*", { eager: true, import: "default" });
 
-const tool = (name, file, width) => {
-	const image = toolFiles[`./assets/tools/${file}.png`];
-	// Icons are exported at twice the size they are shown at.
-	return { name, image, width: width ?? Math.floor(image.width / 2) };
-};
+const tool = (name, file) => ({ name, image: toolFiles[`./assets/tools/${file}.png`] });
 
 const artwork = (name, file) => ({ name, image: galleryFiles[`./assets/gallery/${file}`] });
 
@@ -42,7 +38,7 @@ export const tools = [
 	tool("Affinity", "affinity"),
 	tool("Git + GitHub", "git-github"),
 	tool("Davinci Resolve", "davinci-resolve"),
-	tool("Pesde", "pesde", 110),
+	tool("Pesde", "pesde"),
 	tool("Discord", "discord"),
 ];
 

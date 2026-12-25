@@ -1,23 +1,31 @@
 ---
+import { Image } from "astro:assets";
+import { clients } from "../images.js";
+import { skillsets } from "../site.js";
+import Intro from "./Intro.astro";
 import Video from "./Video.astro";
 import Words from "./Words.astro";
 ---
+
+<Intro />
 
 <section class="hero" data-reveal="slide-right">
 	<Video id="kS0TuYbWA4Q" title="Portfolio showcase" background />
 	<div>
 		<Words as="h1" text="I'm Mia Gobble" />
-		<div class="bio" data-reveal="wipe-right">
-			<p>
-				Since I was 10 years old I have had an undying passion for game development across multiple disciplines. I've always
-				had my eyes set on the full picture of projects; I conceptualize, produce, release, and maintain games with the
-				vision of making truly great games that people care about.
-			</p>
-			<p>
-				I am an outstanding fit for leadership on your project. I can handle production/management, game design, data
-				analysis, and more. Or, if you're more interested in my development skills, I can be the developer to help fully
-				realize your project.
-			</p>
+		<div class="highlights" data-reveal="wipe-right">
+			<div>
+				<h2>Trusted By</h2>
+				<ul class="clients">
+					{clients.map(({ name, image }) => <li><Image src={image} alt={name} width={200} densities={[1, 2]} /></li>)}
+				</ul>
+			</div>
+			<div>
+				<h2>Primary Skillsets</h2>
+				<ul class="skillsets">
+					{skillsets.map((skill) => <li>{skill}</li>)}
+				</ul>
+			</div>
 		</div>
 	</div>
 </section>
@@ -32,20 +40,58 @@ import Words from "./Words.astro";
 		margin-inline: auto;
 	}
 
-	.hero > :global(.video) {
-		height: 100%;
-	}
-
 	.hero > div {
+		width: 100%;
 		padding: 2.75rem 1.875rem 2.75rem 0;
 	}
 
-	.bio {
-		margin-top: 1.125rem;
+	.highlights {
+		container-type: inline-size;
+		display: grid;
+		gap: 1rem;
+		margin-top: 1rem;
 	}
 
-	p + p {
-		margin-top: 0.5rem;
+	.highlights > div {
+		display: grid;
+		gap: 0.375rem 1.25rem;
+		align-items: center;
+	}
+
+	h2 {
+		font-size: 0.9375rem;
+	}
+
+	ul {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+	}
+
+	.clients li {
+		flex: 1;
+	}
+
+	.skillsets {
+		color: var(--stone);
+		font: 700 0.8125rem/1.5 var(--ui);
+	}
+
+	/* The names sit beside their rows when there is room, and above them otherwise. */
+	@container (min-width: 660px) {
+		.highlights > div {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+	}
+
+	@container (max-width: 400px) {
+		.skillsets {
+			display: grid;
+			grid-template-columns: auto auto;
+			justify-content: start;
+			column-gap: 2rem;
+		}
 	}
 
 	@media (max-width: 736px) {

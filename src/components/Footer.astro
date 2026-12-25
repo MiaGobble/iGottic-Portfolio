@@ -24,9 +24,13 @@ const icons = import.meta.glob("../assets/icons/*.svg", { eager: true, import: "
 
 <style>
 	footer {
+		position: relative;
 		display: grid;
 		gap: var(--space);
-		margin-top: 2.375rem;
+		/* Closes the gap above, so the picture there stands on the footer. */
+		margin-top: calc(-1 * var(--space));
+		padding-block: 1.5rem;
+		background: black;
 		font: 300 0.5rem/1.5 var(--sans);
 		text-align: center;
 	}

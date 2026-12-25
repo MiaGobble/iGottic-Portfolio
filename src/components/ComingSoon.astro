@@ -1,0 +1,51 @@
+---
+// Fills the empty spots at the end of .entries, given how many cards it has. The number of columns depends on the screen.
+const { count } = Astro.props;
+const wide = (3 - (count % 3)) % 3;
+const medium = count % 2;
+---
+
+{
+	Array.from({ length: Math.max(wide, medium) }, (_, index) => (
+		<div class:list={["soon", { wide: index < wide, medium: index < medium }]} data-reveal="flip">
+			<div class="media" aria-hidden="true">
+				?
+			</div>
+			<p>Coming Soon</p>
+		</div>
+	))
+}
+
+<style>
+	/* Laid out like the cards in Entry.astro. */
+	.soon {
+		display: none;
+		grid-row: span 3;
+		grid-template-rows: subgrid;
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--space);
+		color: var(--stone);
+		font: 400 1.375rem/1.5 var(--script);
+		text-align: center;
+	}
+
+	.media {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 9;
+		border: 2px dashed var(--ash);
+		font-size: 4rem;
+	}
+
+	@media (min-width: 981px) {
+		.wide {
+			display: grid;
+		}
+	}
+
+	@media (min-width: 737px) and (max-width: 980px) {
+		.medium {
+			display: grid;
+		}
+	}
+</style>

@@ -1,0 +1,130 @@
+---
+import { getImage } from "astro:assets";
+import logo from "../assets/logo-front.png";
+import { links } from "../site.js";
+
+const icons = import.meta.glob("../assets/icons/*.svg", { eager: true, import: "default" });
+// The blog's own icon is the logo. As a mask, it takes on the button's color like the others.
+const logoMask = await getImage({ src: logo, width: 200, format: "webp" });
+---
+
+{/* Turns a button's faded ends into brush streaks, like #brush in index.astro, and roughens its long sides. */}
+<svg class="filters" aria-hidden="true">
+	<filter id="swipe" x="0" y="-15%" width="100%" height="130%">
+		<feTurbulence type="fractalNoise" baseFrequency="0.012 0.2" numOctaves="3" seed="4" result="streaks" />
+		<feComposite in="SourceGraphic" in2="streaks" operator="arithmetic" k2="0.5" k3="0.5" />
+		<feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 20 -10" result="stroke" />
+		<feFlood class="paint" />
+		<feComposite in2="stroke" operator="in" />
+		<feDisplacementMap in2="streaks" scale="10" xChannelSelector="R" yChannelSelector="G" />
+	</filter>
+</svg>
+
+<ul>
+	{
+		links.map(({ label, icon, href, text }) => {
+			const Icon = icons[`../assets/icons/${icon}.svg`];
+			return (
+				<li data-reveal="rise">
+					<a {href}>
+						{Icon ? <Icon aria-hidden="true" /> : <span class="logo" style={`--logo: url("${logoMask.src}")`} />}
+						<span>
+							<strong>{label}</strong>
+							{text}
+						</span>
+					</a>
+				</li>
+			);
+		})
+	}
+</ul>
+
+<style>
+	.filters {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+
+	.paint {
+		flood-color: var(--bone);
+	}
+
+	ul {
+		display: grid;
+		grid-template-columns: repeat(4, auto);
+		justify-content: center;
+		gap: 0.25rem 1rem;
+		padding-inline: 0.875rem;
+	}
+
+	a {
+		position: relative;
+		isolation: isolate;
+		display: grid;
+		grid-template-columns: 1.5rem minmax(0, 1fr);
+		gap: 0.625rem;
+		align-items: center;
+		height: 100%;
+		padding: 0.5rem 1.125rem;
+		font: 400 0.6875rem/1.35 var(--sans);
+		text-decoration: none;
+		transition: color 0.25s;
+	}
+
+	/* A brush stroke that is painted from left to right. */
+	a::before {
+		content: "";
+		position: absolute;
+		/* Its ragged ends reach past the text. */
+		inset: 0 -0.875rem;
+		z-index: -1;
+		background: linear-gradient(to right, transparent, black 10% 90%, transparent);
+		filter: url("#swipe");
+		clip-path: inset(-20% 100% -20% 0);
+		transition: clip-path 0.3s ease-out;
+	}
+
+	a:is(:hover, :focus-visible) {
+		color: var(--ink);
+	}
+
+	a:is(:hover, :focus-visible)::before {
+		clip-path: inset(-20% 0);
+	}
+
+	a :global(svg),
+	.logo {
+		display: block;
+		width: 1.5rem;
+		height: 1.5rem;
+	}
+
+	.logo {
+		background: currentColor;
+		mask: var(--logo) center / contain no-repeat;
+	}
+
+	strong {
+		display: block;
+		font-weight: 600;
+		font-size: 0.8125rem;
+	}
+
+	@media (max-width: 980px) {
+		ul {
+			grid-template-columns: repeat(2, auto);
+		}
+	}
+
+	@media (max-width: 736px) {
+		ul {
+			gap: 0.25rem;
+			padding-inline: 0.25rem;
+		}
+
+		a {
+			padding-inline: 0.75rem;
+		}
+	}
+</style>
